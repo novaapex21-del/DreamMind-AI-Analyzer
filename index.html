@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Dream Interpreter | Dream Journal</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:linear-gradient(145deg,#0b0c2a,#1a1a3e);font-family:'Segoe UI',sans-serif;padding:30px;}
+        .container{max-width:800px;margin:auto;background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);border-radius:40px;padding:30px;border:1px solid rgba(255,255,255,0.2);}
+        h1{color:#c084fc;text-align:center;margin-bottom:8px;}
+        .sub{color:#aaa;text-align:center;margin-bottom:30px;}
+        textarea{width:100%;padding:14px;border-radius:24px;border:none;background:#1e1e3a;color:white;font-size:1rem;resize:vertical;margin-bottom:15px;}
+        button{background:linear-gradient(90deg,#a855f7,#7c3aed);border:none;padding:12px 28px;border-radius:60px;color:white;font-weight:bold;cursor:pointer;margin-right:10px;}
+        .history{background:#0f0f2a;border-radius:24px;padding:20px;margin-top:30px;max-height:300px;overflow-y:auto;}
+        .dream-entry{background:#2a2a4a;margin:10px 0;padding:12px;border-radius:16px;}
+        footer{text-align:center;margin-top:30px;color:#666;}
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🌙 AI Dream Interpreter</h1>
+    <div class="sub">Log your dream → AI finds hidden meanings & patterns</div>
+    <textarea id="dreamInput" rows="4" placeholder="Describe your dream in detail..."></textarea>
+    <button id="interpretBtn">🔮 Interpret Dream</button>
+    <button id="saveBtn">💾 Save to Journal</button>
+    <div id="interpretation" style="background:#00000055;border-radius:24px;padding:20px;margin:20px 0;"></div>
+    <div class="history">
+        <strong>📖 Dream Journal</strong>
+        <div id="journalList"></div>
+    </div>
+</div>
+<script>
+    let journal = JSON.parse(localStorage.getItem('dreamJournal') || '[]');
+    function renderJournal(){
+        const list = document.getElementById('journalList');
+        list.innerHTML = journal.map(d => `<div class="dream-entry">📅 ${new Date(d.date).toLocaleString()}<br>✨ ${d.text.substring(0,80)}...<br><small>🔍 ${d.meaning}</small></div>`).join('');
+    }
+    function getMeaning(text){
+        const lower = text.toLowerCase();
+        if(lower.includes('fly') || lower.includes('fall')) return "Freedom or loss of control – you may be seeking escape from stress.";
+        if(lower.includes('chase') || lower.includes('monster')) return "Anxiety about something you're avoiding in waking life.";
+        if(lower.includes('water') || lower.includes('ocean')) return "Emotions running deep – subconscious feelings surfacing.";
+        if(lower.includes('death')) return "Transformation and new beginnings – not literal death.";
+        return "Your dream reflects inner creativity and unresolved thoughts. Journal more for deeper patterns.";
+    }
+    document.getElementById('interpretBtn').onclick = () => {
+        let dream = document.getElementById('dreamInput').value.trim();
+        if(!dream){ alert('Please describe your dream first.'); return; }
+        let meaning = getMeaning(dream);
+        document.getElementById('interpretation').innerHTML = `<strong>🧠 AI Analysis:</strong><br>${meaning}<br><span style="color:#c084fc;">✨ Archetype detected: ${meaning.includes('Anxiety')?'Shadow':'Seeker'}</span>`;
+    };
+    document.getElementById('saveBtn').onclick = () => {
+        let dream = document.getElementById('dreamInput').value.trim();
+        if(!dream){ alert('Nothing to save.'); return; }
+        let meaning = getMeaning(dream);
+        journal.unshift({ text: dream, meaning: meaning, date: new Date().toISOString() });
+        if(journal.length > 10) journal.pop();
+        localStorage.setItem('dreamJournal', JSON.stringify(journal));
+        renderJournal();
+        document.getElementById('dreamInput').value = '';
+        alert('Dream saved to journal!');
+    };
+    renderJournal();
+</script>
+</body>
+</html>
